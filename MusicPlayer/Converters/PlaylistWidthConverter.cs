@@ -11,10 +11,10 @@ namespace MusicPlayer.Converters
         {
             if (value is bool isCollapsed)
             {
-                // Width is 80 pixels when collapsed (showing only toggle button), 250 pixels when expanded
-                return isCollapsed ? new GridLength(80, GridUnitType.Pixel) : new GridLength(250, GridUnitType.Pixel);
+                // 参考参考项目实现：折叠时宽度为0，展开时宽度为300
+                return isCollapsed ? 0 : 300;
             }
-            return new GridLength(250, GridUnitType.Pixel);
+            return 300; // 默认展开状态
         }
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)

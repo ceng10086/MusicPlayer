@@ -1,0 +1,200 @@
+<UserControl x:Class="MusicPlayer.Controls.ControlBarControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             mc:Ignorable="d"
+             d:DesignHeight="80" d:DesignWidth="800">
+
+    <Border Background="#19FFFFFF" CornerRadius="0 8 8 8 " Padding="2,2,2,2">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="155*"/>
+                <ColumnDefinition Width="19*"/>
+                <ColumnDefinition Width="27*"/>
+                <ColumnDefinition Width="197*"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="1*"/>
+                <RowDefinition Height="9*"/>
+            </Grid.RowDefinitions>
+            <Grid Grid.Row="0" Grid.ColumnSpan="4" Margin="0,0,0,68" Grid.RowSpan="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Slider x:Name="ProgressSlider" Grid.Column="0" Grid.ColumnSpan="5" VerticalAlignment="Top" Margin="10,-10,10,0"
+          Value="{Binding CurrentPosition, Mode=TwoWay}" Maximum="{Binding MaxPosition}"
+          Style="{StaticResource AlignedSliderStyle}" Grid.RowSpan="2"
+          PreviewMouseDown="ProgressBar_PreviewMouseDown"
+          PreviewMouseUp="ProgressBar_PreviewMouseUp"/>
+
+            </Grid>
+            <Grid Grid.Row="1" Grid.ColumnSpan="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="60" Height="60" CornerRadius="30" Margin="10,0,10,0"
+                            VerticalAlignment="Center">
+                        <Border.Effect>
+                            <DropShadowEffect ShadowDepth="1" BlurRadius="8" Color="Black" Opacity="0.3"/>
+                        </Border.Effect>
+                        <Border.RenderTransform>
+                            <RotateTransform x:Name="ControlBarAlbumArtRotateTransform" CenterX="30" CenterY="30"/>
+                        </Border.RenderTransform>
+                        <Ellipse>
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{Binding CurrentSong.AlbumArt}" Stretch="UniformToFill"/>
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                        <DataTrigger.EnterActions>
+                                            <BeginStoryboard Name="ControlBarSpinningStoryboard">
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetProperty="RenderTransform.Angle"
+                                                                     From="0" To="360" Duration="0:0:10"
+                                                                     RepeatBehavior="Forever"/>
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </DataTrigger.EnterActions>
+                                        <DataTrigger.ExitActions>
+                                            <StopStoryboard BeginStoryboardName="ControlBarSpinningStoryboard"/>
+                                        </DataTrigger.ExitActions>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                    </Border>
+
+                    <!-- 歌曲信息 - 垂直排列的面板 -->
+                    <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                        <!-- 歌曲标题 - 如果没有正在播放的歌曲，显示默认文本 -->
+                        <TextBlock Text="{Binding CurrentSong.Title, FallbackValue='未播放歌曲'}" 
+                                   FontSize="14" FontWeight="SemiBold" 
+                                   TextTrimming="CharacterEllipsis" MaxWidth="200"/>
+                        <!-- 歌手信息 - 如果歌手信息未知，显示默认文本 -->
+                        <TextBlock Text="{Binding CurrentSong.Artist, FallbackValue='未知歌手'}" 
+                                   FontSize="12" Opacity="0.7" 
+                                   TextTrimming="CharacterEllipsis" MaxWidth="200"/>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top" Margin="15,26,15,0" Grid.RowSpan="2">
+
+                    <TextBlock Text="{Binding CurrentTimeText}" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text=" / " FontSize="14" VerticalAlignment="Center" Opacity="0.7"/>
+                    <TextBlock Text="{Binding TotalTimeText}" FontSize="14" VerticalAlignment="Center" Opacity="0.7"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,15,0,0" Grid.RowSpan="2">
+                    <!-- 上一首按钮 -->
+                    <ui:Button Command="{Binding PreviousCommand}" ToolTip="上一首">
+                        <TextBlock Text="&#xE892;" FontFamily="Segoe Fluent Icons"/>
+                    </ui:Button>
+
+                    <!-- 播放/暂停按钮 - 根据播放状态显示不同图标 -->
+                    <ui:Button Command="{Binding PlayPauseCommand}" ToolTip="播放/暂停">
+                        <TextBlock FontFamily="Segoe Fluent Icons">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <!-- 默认显示播放图标 -->
+                                    <Setter Property="Text" Value="&#xE768;"/>
+                                    <Style.Triggers>
+                                        <!-- 播放时显示暂停图标 -->
+                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                            <Setter Property="Text" Value="&#xE769;"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </ui:Button>
+
+                    <!-- 下一首按钮 -->
+                    <ui:Button Command="{Binding NextCommand}" ToolTip="下一首">
+                        <TextBlock Text="&#xE893;" FontFamily="Segoe Fluent Icons"/>
+                    </ui:Button>
+                </StackPanel>
+
+                <!-- 音量控制面板 -->
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Top" Margin="15,15,15,0" Grid.RowSpan="2">
+                    <!-- 静音/取消静音按钮 - 根据静音状态显示不同图标 -->
+                    <ui:Button Command="{Binding MuteCommand}" ToolTip="静音/取消静音" Width="40">
+                        <TextBlock FontFamily="Segoe Fluent Icons">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <!-- 默认显示音量图标 -->
+                                    <Setter Property="Text" Value="&#xE767;"/>
+                                    <Style.Triggers>
+                                        <!-- 静音时显示静音图标 -->
+                                        <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                                            <Setter Property="Text" Value="&#xE74F;"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </ui:Button>
+
+                    <!-- 音量滑块控制 -->
+                    <Slider Value="{Binding Volume, Mode=TwoWay}" Minimum="0" Maximum="1" 
+                                Width="80" VerticalAlignment="Center" Margin="5,0"
+                                Style="{StaticResource AlignedSliderStyle}" ToolTip="音量调节"/>
+                </StackPanel>
+
+                <!-- 其他控制按钮面板 -->
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top" Margin="0,17,0,0" Grid.RowSpan="2">
+                    <!-- 播放模式切换按钮 - 根据播放模式显示不同图标 -->
+                    <ui:Button Command="{Binding TogglePlayModeCommand}" ToolTip="{Binding PlayModeText}" Margin="0,0,5,0">
+                        <TextBlock FontFamily="Segoe Fluent Icons">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <!-- 默认播放模式图标 -->
+                                    <Setter Property="Text" Value="&#xE142;"/>
+                                    <Style.Triggers>
+                                        <!-- 单曲循环模式 -->
+                                        <DataTrigger Binding="{Binding CurrentPlayMode}" Value="RepeatOne">
+                                            <Setter Property="Text" Value="&#xE8ED;"/>
+                                        </DataTrigger>
+                                        <!-- 列表循环模式 -->
+                                        <DataTrigger Binding="{Binding CurrentPlayMode}" Value="RepeatAll">
+                                            <Setter Property="Text" Value="&#xE8EE;"/>
+                                        </DataTrigger>
+                                        <!-- 随机播放模式 -->
+                                        <DataTrigger Binding="{Binding CurrentPlayMode}" Value="Shuffle">
+                                            <Setter Property="Text" Value="&#xE8B1;"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </ui:Button>
+
+                    <!-- 停止按钮 -->
+                    <ui:Button Command="{Binding StopCommand}" ToolTip="停止">
+                        <TextBlock Text="&#xE71A;" FontFamily="Segoe Fluent Icons"/>
+                    </ui:Button>
+
+                    <!-- 添加音乐文件按钮 -->
+
+                </StackPanel>
+
+
+            </Grid>
+
+
+        </Grid>
+    </Border>
+</UserControl>
