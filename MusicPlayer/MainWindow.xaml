@@ -1,0 +1,67 @@
+﻿<ui:FluentWindow x:Class="MusicPlayer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MusicPlayer"
+        xmlns:controls="clr-namespace:MusicPlayer.Controls"
+        xmlns:converters="clr-namespace:MusicPlayer.Converters"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        mc:Ignorable="d"
+        Title="音乐播放器" Height="700" Width="1000"
+        WindowBackdropType="Mica"
+        WindowCornerPreference="Round"
+        ExtendsContentIntoTitleBar="True"
+        WindowStartupLocation="CenterScreen">
+
+    <ui:FluentWindow.Resources>
+        <!-- 应用资源转换器 - 这些转换器用于处理特定的UI绑定逻辑 -->
+        <!-- 布尔值转可见性转换器 -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+        
+        <!-- 频谱高度转换器：将音频频谱数据转换为可视化高度 -->
+        <converters:SpectrumHeightConverter x:Key="SpectrumHeightConverter"/>
+        
+        <!-- 播放列表宽度转换器：管理播放列表面板的展开/折叠状态 -->
+        <converters:PlaylistWidthConverter x:Key="PlaylistWidthConverter"/>
+        
+        <!-- 模糊效果转换器：根据专辑封面存在与否调整背景模糊效果 -->
+        <converters:BlurEffectConverter x:Key="BlurEffectConverter"/>
+        
+        <!-- 非空转布尔值转换器：处理对象存在性检查 -->
+        <converters:NotNullToBooleanConverter x:Key="NotNullToBooleanConverter"/>
+    </ui:FluentWindow.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/> <!--标题栏 -->
+            <RowDefinition Height="*"/>  <!--内容 -->
+            <RowDefinition Height="Auto"/>   <!--控制栏 -->
+        </Grid.RowDefinitions>
+
+        <!-- 背景层（最底层） -->
+        <controls:BackgroundControl Grid.RowSpan="3"/>
+        
+        <!-- 主内容 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="auto"  >  </ColumnDefinition>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Playlist Control -->
+            <controls:PlaylistControl Grid.Column="0"/>
+
+            <!-- Center Content Control -->
+            <controls:CenterContentControl Grid.Column="1" Margin="10"/>
+        </Grid>
+
+        <!-- 控制栏 -->
+        <controls:ControlBarControl Grid.Row="2"/>
+        
+        <!-- 标题栏（最顶层，确保可交互） -->
+        <controls:TitleBarControl Grid.Row="0" Height="32" Panel.ZIndex="1000"/>
+    </Grid>
+    
+
+</ui:FluentWindow>
